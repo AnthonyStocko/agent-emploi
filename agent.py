@@ -75,6 +75,11 @@ FORMAT DE LA SÉLECTION (pour chaque offre)
 - L'écart à préparer avant un entretien (1 ligne)
 - Le CV adapté, puis la lettre"""
 
+# Mode de travail : même règle pour toutes les sources (France Travail, Adzuna, Indeed, alertes mail)
+WORK_MODE = ("Mode de travail : les postes entièrement en présentiel et les postes hybrides sont acceptés ; "
+             "le mode de travail ne fait pas baisser la note, sauf critère contraire du profil ou réponse "
+             "contraire d'Anthony à une question.")
+
 RULES = ("Règle absolue : n'invente aucune expérience, compétence, diplôme, chiffre ou date. "
          "Tu ne peux que sélectionner, réordonner et reformuler ce qui figure dans le CV maître. "
          "Si une exigence de l'annonce n'est pas couverte par le profil, ne la revendique pas.")
@@ -117,6 +122,7 @@ def score_pending(s, batch=8, max_batches=5):
         res = llm.ask_json(
             f"{profile}\n\nÉvalue l'adéquation de chaque annonce avec ce candidat. Sois exigeant "
             "et honnête : 80+ = très bon match, 50-79 = jouable, moins de 50 = à écarter.\n"
+            f"{WORK_MODE}\n"
             "Format : liste JSON d'objets {\"id\": entier, \"score\": 0-100, \"raison\": "
             "\"une phrase : points forts et principal écart\"}.\n\n" + listing, step="notation")
         ids = {o["id"] for o in chunk}

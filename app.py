@@ -81,6 +81,7 @@ def api_get(path):
         values["_secrets_set"] = [k for k in db.SECRET_KEYS if values.get(k)]
         values["_from_env"] = [k for k in db.ENV_KEYS if os.getenv(k.upper())]
         values["_auth"] = bool(os.getenv("APP_PASSWORD"))
+        values["_indeed_alertes"] = sources.indeed_searches(values)  # recherches à créer en alertes Indeed
         values["_coffre"] = {"actif": coffre.enabled(), "pret": coffre.state["ready"],
                              "derniere_copie": coffre.state["last_saved"], "erreur": coffre.state["error"]}
         for k in db.SECRET_KEYS:  # les secrets ne repartent jamais vers le navigateur

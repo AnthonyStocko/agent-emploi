@@ -17,7 +17,7 @@ import hub
 import llm
 import sources
 
-SOURCE_NAMES = {"france_travail": "France Travail", "adzuna": "Adzuna", "mail": "Alertes mail"}
+SOURCE_NAMES = {"france_travail": "France Travail", "adzuna": "Adzuna", "indeed": "Indeed", "mail": "Alertes mail"}
 SCORE_LIMIT = 24       # annonces notées par cycle, en un seul appel
 SELECT_MIN = 80
 SELECT_MAX = 2
@@ -112,7 +112,12 @@ def prefilter_reason(o, s, seen=None):
     # les autres (alertes mail, annonces collées) sont contrôlées. Adzuna écrit « Saint-Étienne, Loire »,
     # sans numéro de département : le contrôler sur « 42, Planfoy » l'écarterait à tort.
     searched = not _terms(s.get("zone")) and o.get("source") in ("France Travail", "Adzuna")
-    if not searched and not _in_zone(o.get("location"), zones_of(s)):
+    zones = zones_of(s)
+    if o.get("source") == "Indeed" and not _terms(s.get("zone")):
+        # Alertes Indeed : leur lieu (réglage indeed_location) est accepté en plus du département et de la
+        # ville. « Télétravail partiel à Lyon (69) » (hybride) passe comme « 69003 Lyon » (sur site).
+        zones = zones + _terms(s.get("indeed_location"))
+    if not searched and not _in_zone(o.get("location"), zones):
         return f"hors zone ({o.get('location')})"
     wanted = _terms(s.get("contracts"))
     kind = contract_kind(o.get("contract"))
@@ -156,7 +161,7 @@ def score(s, ids):
         "plus seulement si les exigences clés sont couvertes par le CV maître.\n"
         f"Zone géographique acceptée : {zone_text(s)}. Une annonce dont le lieu est hors de cette zone est notée "
         "moins de 50 ; si le lieu n'apparaît ni dans le champ Lieu ni dans le texte, dis-le dans la raison et ne "
-        "dépasse pas 79.\n"
+        f"dépasse pas 79.\n{agent.WORK_MODE}\n"
         "Format : liste JSON d'objets "
         "{\"id\": entier, \"score\": 0-100, \"raison\": \"une phrase : point fort principal, puis écart "
         "principal\"}.\n\n" + listing, model=llm.ECO_MODEL, step="notation")
@@ -390,6 +395,7 @@ def _run(s, budget):
     lines = [f"## Sélection du {datetime.date.today().isoformat()}",
              f"{new} annonce(s) collectée(s), {removed} écartée(s) par le préfiltre, {scored} notée(s)."]
     found = [f"{SOURCE_NAMES.get(k, k)} : {v.get('found', 0)} trouvée(s), {v.get('new', 0)} nouvelle(s)"
+             + (f", {v['doublons']} déjà suivie(s) sous une autre source" if v.get("doublons") else "")
              for k, v in collected.items() if isinstance(v, dict) and not v.get("error")]
     if found:  # « 30 trouvées, 0 nouvelle » (déjà connues) n'est pas « 0 trouvée » (recherche trop étroite)
         lines[1] += "\n" + " · ".join(found)

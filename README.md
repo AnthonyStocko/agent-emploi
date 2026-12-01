@@ -14,7 +14,7 @@ Mieux vaut aucune offre qu'une offre moyenne. Sa consigne complète est `MISSION
 | Domaine | Ce qu'il fait |
 |---|---|
 | Profil | Importe tes CV (PDF, DOCX, ODT, TXT, ou une archive .zip de 40 CV), les fusionne en CV maître, en déduit les postes à viser et le lieu, et garde une fiche d'angle par CV |
-| Annonces | Collecte sur France Travail, Adzuna, dans tes alertes mail et à partir d'une annonce collée ; note chaque annonce selon ton profil |
+| Annonces | Collecte sur France Travail, Adzuna, Indeed (par ses alertes mail), dans tes alertes mail et à partir d'une annonce collée, sans ajouter deux fois une offre déjà suivie ; note chaque annonce selon ton profil (postes sur site et hybrides acceptés) |
 | Sélection | Lundi, mercredi, vendredi : collecte, préfiltre sans modèle (déjà vues, mots exclus, zone, contrat), une passe de notation (24 annonces au plus), puis au plus 2 offres notées 80 ou plus, avec CV et lettre ; sinon, deux lignes sur ce qui manquait |
 | Questions | 1 ou 2 questions fermées par sélection (2 nouvelles par jour au plus, jamais reposées), à réponse oui / non ou à choix ; tes réponses orientent les sélections suivantes |
 | Candidature | Rédige un CV et une lettre adaptés à l'annonce, que tu relis et envoies toi-même |
@@ -79,9 +79,36 @@ Puis ouvre http://127.0.0.1:8765 (autre port : `python app.py 9000`).
    - Adzuna : clé gratuite sur developer.adzuna.com.
    - Alertes mail : accès IMAP en lecture seule. Pour Gmail, crée un mot de passe
      d'application (validation en deux étapes requise).
+   - Indeed : passe par ces alertes mail (voir « Indeed » plus bas). Règle postes, lieu et rayon dans
+     Réglages, ouvre chaque lien « Créer l'alerte Indeed » et active l'alerte sur Indeed ; ajoute
+     `indeed.com` aux expéditeurs d'alertes.
 3. **Annonces** : « Chercher des annonces », puis « Noter les nouvelles ».
    Tu peux aussi coller une annonce ou son lien.
 4. Ouvre une annonce : génère CV + lettre, la fiche d'entretien, puis lance la simulation.
+
+## Indeed
+
+Indeed n'ouvre plus son API de recherche, son flux RSS répond 403 à un serveur (et son `robots.txt`
+l'interdit), et ses conditions d'utilisation interdisent la collecte automatique du site. La source
+Indeed lit donc, comme les outils de veille qui respectent ces règles, les alertes mail qu'Indeed
+t'envoie : même boîte, en lecture seule, et seulement si `indeed.com` figure dans les expéditeurs
+d'alertes (`IMAP_SENDERS`). Ces mails sont lus par la source « Indeed » et non plus par « Alertes mail ».
+
+- **Réglages** (onglet Réglages, section Indeed) : postes (`indeed_keywords`, sinon ceux du profil), lieu
+  (`indeed_location`, sinon la ville du profil) et rayon (`indeed_radius`, sinon celui du profil, arrondi
+  au rayon proposé par Indeed juste au-dessus : 5, 10, 15, 25, 35, 50 ou 100 km). L'onglet en tire un lien
+  par poste : tu ouvres la recherche sur Indeed et y actives toi-même l'alerte (l'agent ne soumet aucun
+  formulaire). Ni filtre télétravail ni filtre présentiel : postes sur site et hybrides arrivent tous.
+- **Collecte** : un appel au modèle économique par mail Indeed pour en extraire les annonces. Le lien de
+  chaque annonce est raccourci en `https://fr.indeed.com/viewjob?jk=…`, sans jeton de suivi ni
+  identifiant d'alerte ; un lien qui ne figure pas dans le mail n'est pas repris.
+- **Sans doublon** : une annonce Indeed déjà suivie (même identifiant Indeed dans le lien, ou même
+  intitulé et même entreprise, sur n'importe quelle source) n'est pas ajoutée ; le compte rendu indique
+  combien étaient « déjà suivies sous une autre source ».
+- **Erreurs** : réglages IMAP ou expéditeur Indeed manquants, boîte injoignable (60 s d'attente au plus
+  par échange avec le serveur) ou lecture interrompue : la source apparaît dans « Sources en erreur » avec
+  la cause, et les autres sources sont collectées normalement. Les annonces des mails déjà lus avant la
+  panne sont gardées ; les mails suivants seront relus à la prochaine collecte (de même pour « Alertes mail »).
 
 ## La sélection (lundi, mercredi, vendredi)
 
@@ -98,7 +125,10 @@ qu'une annonce connue, vue, écartée ou postulée), mots exclus, zone et, s'ils
 contrat acceptés (onglet Profil). La zone est le réglage « Zone acceptée », appliqué à toutes les sources.
 S'il est vide, la zone est celle des recherches : France Travail cherche dans le département, Adzuna autour
 de la ville dans un rayon de 30 km (réglage « Rayon », `rayon_km`), et leurs annonces ne sont pas
-recontrôlées ; les alertes mail et les annonces collées sont contrôlées sur le département et la ville.
+recontrôlées ; les alertes mail et les annonces collées sont contrôlées sur le département et la ville,
+les annonces Indeed aussi, avec en plus le lieu de ses alertes (`indeed_location`). « Télétravail partiel à
+Lyon (69) » (hybride) passe comme « 69003 Lyon » (sur site) : la notation ne baisse pas une offre parce
+qu'elle est sur site ou hybride, sauf critère contraire du profil ou réponse contraire à une question.
 Adzuna écrit ses lieux « Saint-Étienne, Loire », sans numéro de département : une zone explicite doit donc
 citer des communes. Une annonce sans lieu passe le préfiltre, mais la notation ne lui
 donne pas 80 si le texte ne dit pas où est le poste, et met sous 50 une annonce hors zone. Au moment de
@@ -191,6 +221,7 @@ retours à la ligne autour du jeton sont ignorés). En cas de refus, la réponse
 
 `test_hub_auth.py` : authentification du lien avec l'agent chef. `test_cycle.py` : préfiltre, plafond
 de 2 offres, aucune sélection sous 80, question jamais reposée, budget et journal des appels, import .zip.
+`test_indeed.py` : source Indeed (lecture seule, liens sans suivi, doublons, erreurs, réglages, zone).
 
 ## Fichiers
 

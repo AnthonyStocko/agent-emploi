@@ -99,6 +99,12 @@
     <p class="hint">Clé gratuite sur developer.adzuna.com.</p>
     <label>App ID <input id="adzuna_app_id"></label>
     <label>App key <input id="adzuna_app_key" type="password"></label>
+    <h2>🔎 Indeed</h2>
+    <p class="hint">Indeed n'ouvre ni API de recherche ni flux RSS, et interdit la collecte automatique de son site : l'agent lit donc les alertes mail qu'Indeed t'envoie (boîte en lecture seule, réglages IMAP ci-dessous, avec indeed.com dans les expéditeurs). Règle ici tes recherches, enregistre, puis ouvre chaque lien et clique sur « Recevoir de nouvelles offres par e-mail » sur Indeed. Postes sur site et hybrides sont tous gardés. Les offres déjà suivies (même offre ou même intitulé et même entreprise) ne sont pas ajoutées deux fois.</p>
+    <label>Postes recherchés sur Indeed, séparés par des virgules (4 au maximum ; vide = ceux du profil) <input id="indeed_keywords" placeholder="ex. chef de projet digital, product owner"></label>
+    <label>Lieu (vide = la ville du profil ; sans « Zone acceptée », ce lieu est aussi accepté par le préfiltre pour les offres Indeed) <input id="indeed_location" placeholder="ex. Lyon"></label>
+    <label>Rayon, en km (vide = celui du profil, 30 par défaut ; arrondi au rayon proposé par Indeed : 5, 10, 15, 25, 35, 50 ou 100) <input id="indeed_radius" type="number" min="0" max="100" placeholder="30"></label>
+    <ul id="indeed-alertes" class="hint"></ul>
     <h2>📧 Alertes mail (IMAP)</h2>
     <p class="hint">Pour Gmail : serveur imap.gmail.com et un « mot de passe d'application », pas ton mot de passe habituel. La boîte est ouverte en lecture seule.</p>
     <label>Serveur IMAP <input id="imap_host" placeholder="imap.gmail.com"></label>
@@ -106,7 +112,7 @@
     <label>Mot de passe d'application <input id="imap_password" type="password"></label>
     <label>Expéditeurs des alertes, séparés par des virgules <input id="imap_senders" placeholder="linkedin.com, indeed.com, welcometothejungle.com"></label>
     <label>Remonter sur combien de jours <input id="imap_days" type="number" min="1" max="30" placeholder="3"></label>
-    <button class="primary save" data-keys="ft_client_id,ft_client_secret,adzuna_app_id,adzuna_app_key,imap_host,imap_user,imap_password,imap_senders,imap_days">Enregistrer</button>
+    <button class="primary save" data-keys="ft_client_id,ft_client_secret,adzuna_app_id,adzuna_app_key,indeed_keywords,indeed_location,indeed_radius,imap_host,imap_user,imap_password,imap_senders,imap_days">Enregistrer</button>
   </div>
   <div class="card" style="margin-top:16px">
     <h2>💾 Sauvegarde</h2>

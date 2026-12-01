@@ -54,6 +54,10 @@ async function loadSettings() {
   for (const k of s._secrets_set || []) { const el = document.getElementById(k); if (el) el.placeholder = "•••• déjà défini (laisser vide pour garder)"; }
   for (const k of s._from_env || []) { const el = document.getElementById(k); if (el) { el.disabled = true; el.title = "Défini par une variable d'environnement"; } }
   $("#logout").hidden = !s._auth;
+  const alertes = s._indeed_alertes || [];
+  $("#indeed-alertes").innerHTML = alertes.length
+    ? alertes.map((a) => `<li><a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer">Créer l'alerte Indeed « ${esc(a.mots_cles)} »</a>${a.lieu ? ` — ${esc(a.lieu)}, ${esc(a.rayon_km)} km` : ""}</li>`).join("")
+    : "<li>Renseigne au moins un poste (ici ou dans l'onglet Profil) pour obtenir les liens d'alerte.</li>";
   const c = s._coffre || {};
   $("#coffre-etat").textContent = !c.actif
     ? "⚠️ Copie chez l'agent chef inactive (HUB_URL et HUB_TOKEN non définis) : la base sera effacée au prochain redéploiement."
@@ -82,6 +86,7 @@ $("#restore-file").onchange = async (e) => {
 document.querySelectorAll("button.save").forEach((b) => b.onclick = () => busy(b, "Enregistrement…", async () => {
   const body = {}; for (const k of b.dataset.keys.split(",")) { const el = document.getElementById(k); if (!el.disabled) body[k] = el.value.trim(); }
   await api("/api/settings", body); toast("Enregistré.");
+  await loadSettings();  // liens des alertes Indeed recalculés
 }));
 
 // ---------- liste des annonces ----------
@@ -161,7 +166,7 @@ $("#btn-cycle").onclick = (e) => busy(e.target, "Passage en cours (plusieurs min
 });
 
 // ---------- import de CV : profil automatique, puis recherche et notation ----------
-const SOURCE_NAMES = { france_travail: "France Travail", adzuna: "Adzuna", mail: "Alertes mail" };
+const SOURCE_NAMES = { france_travail: "France Travail", adzuna: "Adzuna", indeed: "Indeed", mail: "Alertes mail" };
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
