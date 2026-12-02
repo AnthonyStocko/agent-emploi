@@ -1,14 +1,77 @@
 {
   "agent": "emploi",
-  "description": "Réglages de l'agent emploi, saisis dans l'agent chef (carte « Configuration »). Restent dans l'environnement du conteneur : HUB_URL, AGENT_TOKEN, PORT, DATA_DIR, TZ. Les clés France Travail, Adzuna et la boîte d'alertes restent dans l'onglet Réglages de l'agent.",
+  "description": "Réglages de l'agent emploi, saisis dans l'agent chef (carte « Configuration »). Restent dans l'environnement du conteneur : HUB_URL, AGENT_TOKEN, PORT, DATA_DIR, TZ. Les identifiants des sources (France Travail, Adzuna, boîte des alertes) saisis ici passent avant ceux de l'onglet Réglages de l'agent.",
   "champs": {
-    "APP_PASSWORD": {"libelle": "Mot de passe de l'agent emploi", "secret": true, "obligatoire": true,
-      "aide": "Changer ce mot de passe déconnecte tous les appareils."},
-    "APP_USERNAME": {"libelle": "Identifiant", "secret": false, "defaut": "admin"},
-    "CLAUDE_CODE_OAUTH_TOKEN": {"libelle": "Jeton Claude Code", "secret": true, "obligatoire": true,
-      "aide": "« claude setup-token » sur ton poste, avec ton propre abonnement Claude."},
-    "CLAUDE_CLI_MODEL": {"libelle": "Modèle Claude (rédaction)", "secret": false},
-    "CLAUDE_CLI_MODEL_ECO": {"libelle": "Modèle Claude économique (notation)", "secret": false, "defaut": "haiku"},
-    "BUDGET_CYCLE_EMPLOI": {"libelle": "Budget de jetons d'une sélection", "secret": false, "defaut": "60000"}
+    "APP_PASSWORD": {
+      "libelle": "Mot de passe de l'agent emploi",
+      "secret": true,
+      "obligatoire": true,
+      "aide": "Changer ce mot de passe déconnecte tous les appareils."
+    },
+    "APP_USERNAME": {
+      "libelle": "Identifiant",
+      "secret": false,
+      "defaut": "admin"
+    },
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "libelle": "Jeton Claude Code",
+      "secret": true,
+      "obligatoire": true,
+      "aide": "« claude setup-token » sur ton poste, avec ton propre abonnement Claude."
+    },
+    "CLAUDE_CLI_MODEL": {
+      "libelle": "Modèle Claude (rédaction)",
+      "secret": false
+    },
+    "CLAUDE_CLI_MODEL_ECO": {
+      "libelle": "Modèle Claude économique (notation)",
+      "secret": false,
+      "defaut": "haiku"
+    },
+    "BUDGET_CYCLE_EMPLOI": {
+      "libelle": "Budget de jetons d'une sélection",
+      "secret": false,
+      "defaut": "60000"
+    },
+    "FT_CLIENT_ID": {
+      "libelle": "France Travail : identifiant client",
+      "secret": false,
+      "aide": "francetravail.io > Mon espace > application, API « Offres d'emploi v2 »."
+    },
+    "FT_CLIENT_SECRET": {
+      "libelle": "France Travail : clé secrète",
+      "secret": true
+    },
+    "ADZUNA_APP_ID": {
+      "libelle": "Adzuna : Application ID",
+      "secret": false,
+      "aide": "developer.adzuna.com > Dashboard > API Access Details."
+    },
+    "ADZUNA_APP_KEY": {
+      "libelle": "Adzuna : Application Key",
+      "secret": true
+    },
+    "IMAP_HOST": {
+      "libelle": "Boîte des alertes : serveur IMAP",
+      "secret": false,
+      "aide": "Ex. imap.gmail.com, imap.free.fr. Sert aux alertes mail et à la source Indeed."
+    },
+    "IMAP_USER": {
+      "libelle": "Boîte des alertes : adresse",
+      "secret": false
+    },
+    "IMAP_PASSWORD": {
+      "libelle": "Boîte des alertes : mot de passe (d'application pour Gmail)",
+      "secret": true
+    },
+    "IMAP_SENDERS": {
+      "libelle": "Expéditeurs d'alertes lus (virgules)",
+      "secret": false
+    },
+    "IMAP_DAYS": {
+      "libelle": "Jours d'alertes relus à chaque recherche",
+      "secret": false,
+      "defaut": "3"
+    }
   }
 }
