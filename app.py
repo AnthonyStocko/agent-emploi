@@ -19,6 +19,13 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import config_chef
+
+if __name__ == "__main__":
+    # Configuration fournie par l'agent chef (config_chef.py) : dans l'environnement AVANT l'import des autres
+    # modules, dont certains (hub.py, llm.py) lisent leurs réglages à l'import.
+    config_chef.charger()
+
 import agent
 import coffre
 import cvimport
@@ -404,6 +411,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/healthz":
             return self._send(200, {"ok": True})
+        if path == "/agent/config/schema":   # noms des réglages attendus, sans aucune valeur (lu par l'agent chef)
+            return self._send(200, config_chef.schema())
         if not self._guard(path):
             return
         if path == "/login":
@@ -427,6 +436,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path == "/agent/config/recharger":   # l'agent chef a changé la configuration : redémarrage
+            verdict = hub_auth(self.headers.get("Authorization"))
+            if verdict != "ok":
+                return self._send(401, {"error": HUB_ERRORS.get(verdict, "Jeton HUB_TOKEN manquant.")})
+            config_chef.redemarrer()
+            return self._send(200, {"ok": True})
         if not self._guard(path):
             return
         if path == "/login":
