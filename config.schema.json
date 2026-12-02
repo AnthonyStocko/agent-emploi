@@ -1,0 +1,14 @@
+{
+  "agent": "emploi",
+  "description": "Réglages de l'agent emploi, saisis dans l'agent chef (carte « Configuration »). Restent dans l'environnement du conteneur : HUB_URL, AGENT_TOKEN, PORT, DATA_DIR, TZ. Les clés France Travail, Adzuna et la boîte d'alertes restent dans l'onglet Réglages de l'agent.",
+  "champs": {
+    "APP_PASSWORD": {"libelle": "Mot de passe de l'agent emploi", "secret": true, "obligatoire": true,
+      "aide": "Changer ce mot de passe déconnecte tous les appareils."},
+    "APP_USERNAME": {"libelle": "Identifiant", "secret": false, "defaut": "admin"},
+    "CLAUDE_CODE_OAUTH_TOKEN": {"libelle": "Jeton Claude Code", "secret": true, "obligatoire": true,
+      "aide": "« claude setup-token » sur ton poste, avec ton propre abonnement Claude."},
+    "CLAUDE_CLI_MODEL": {"libelle": "Modèle Claude (rédaction)", "secret": false},
+    "CLAUDE_CLI_MODEL_ECO": {"libelle": "Modèle Claude économique (notation)", "secret": false, "defaut": "haiku"},
+    "BUDGET_CYCLE_EMPLOI": {"libelle": "Budget de jetons d'une sélection", "secret": false, "defaut": "60000"}
+  }
+}

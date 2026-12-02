@@ -192,6 +192,17 @@ avec `DATA_DIR=/data` (voir `render.yaml`), et le bouton « Télécharger une sa
 Claude Code tourne sans aucun outil, dans un dossier vide, et ne voit que le jeton
 d'abonnement : ni le mot de passe de l'appli ni tes identifiants mail.
 
+## Configuration fournie par l'agent chef
+
+Depuis le 2 décembre 2026, les variables de l'agent (mot de passe, jeton Claude Code, modèles) ne sont plus dans
+son environnement : l'agent chef les garde chiffrées et les lui fournit au démarrage (`config_chef.py`,
+`GET {HUB_URL}/agent/config` avec le jeton `AGENT_TOKEN`). Elles se saisissent dans le tableau de bord de l'agent
+chef, carte « Configuration » > Agent emploi ; les réglages attendus sont décrits dans `config.schema.json` (servi
+sans valeur par `GET /agent/config/schema`). Une modification redémarre l'agent (`POST /agent/config/recharger`,
+`HUB_TOKEN`). Dans l'environnement ne restent que `HUB_URL`, `AGENT_TOKEN`, `PORT`, `DATA_DIR`. Sans `AGENT_TOKEN`,
+l'agent démarre avec ses variables d'environnement, comme avant. Les clés France Travail et Adzuna et la boîte des
+alertes restent dans l'onglet Réglages.
+
 ## Lien avec l'agent chef (facultatif)
 
 Avec les variables `HUB_URL` (adresse de l'agent chef) et `HUB_TOKEN` (secret partagé), l'agent
