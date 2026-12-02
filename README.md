@@ -200,8 +200,9 @@ son environnement : l'agent chef les garde chiffrées et les lui fournit au dém
 chef, carte « Configuration » > Agent emploi ; les réglages attendus sont décrits dans `config.schema.json` (servi
 sans valeur par `GET /agent/config/schema`). Une modification redémarre l'agent (`POST /agent/config/recharger`,
 `HUB_TOKEN`). Dans l'environnement ne restent que `HUB_URL`, `AGENT_TOKEN`, `PORT`, `DATA_DIR`. Sans `AGENT_TOKEN`,
-l'agent démarre avec ses variables d'environnement, comme avant. Les clés France Travail et Adzuna et la boîte des
-alertes restent dans l'onglet Réglages.
+l'agent démarre avec ses variables d'environnement, comme avant. Les identifiants des sources (France Travail,
+Adzuna, boîte des alertes : `FT_CLIENT_ID`, `ADZUNA_APP_KEY`, `IMAP_PASSWORD`…) se saisissent aussi dans la carte
+« Configuration » et passent alors avant ceux de l'onglet Réglages (`db.ENV_KEYS`).
 
 ## Lien avec l'agent chef (facultatif)
 
